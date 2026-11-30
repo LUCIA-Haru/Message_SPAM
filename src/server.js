@@ -121,7 +121,7 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
     sendHtml(res, 200, render.boardPage({
       csrf: req.session.csrf,
       campaigns: repo.campaigns(),
-      origin: originOf(req),
+      origin: publicOrigin(req),
       notice: req.query.notice,
     }));
   });
@@ -130,6 +130,7 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
     sendHtml(res, 200, render.campaignFormPage({
       csrf: req.session.csrf,
       draft: { mission_type: 'dancing-censor' },
+      origin: publicOrigin(req),
     }));
   });
 
@@ -141,10 +142,26 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
         csrf: req.session.csrf,
         draft,
         errors,
+        origin: publicOrigin(req),
       }));
     }
-    repo.insertCampaign(value);
-    return res.redirect(303, '/admin?notice=saved');
+    const id = repo.insertCampaign(value);
+    return res.redirect(303, `/admin/campaigns/${id}/link`);
+  });
+
+  app.get('/admin/campaigns/:id/link', (req, res) => {
+    const campaign = campaignByParam(repo, req.params.id);
+    if (!campaign) {
+      return sendHtml(res, 404, render.plainPage({
+        title: 'Not found',
+        message: 'That campaign is not on the board.',
+      }));
+    }
+    sendHtml(res, 200, render.linkPage({
+      csrf: req.session.csrf,
+      campaign: present(campaign),
+      origin: publicOrigin(req),
+    }));
   });
 
   app.get('/admin/campaigns/:id', (req, res) => {
@@ -159,6 +176,7 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
       csrf: req.session.csrf,
       draft: present(campaign),
       editing: true,
+      origin: publicOrigin(req),
     }));
   });
 
@@ -178,10 +196,11 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
         draft: { ...draft, id: existing.id },
         errors,
         editing: true,
+        origin: publicOrigin(req),
       }));
     }
     repo.updateCampaign(existing.id, value, existing.slug);
-    return res.redirect(303, '/admin?notice=saved');
+    return res.redirect(303, `/admin/campaigns/${existing.id}/link`);
   });
 
   app.post('/admin/campaigns/:id/delete', (req, res) => {
@@ -478,8 +497,11 @@ function setCookie(res, name, value, { path: cookiePath, maxAge }) {
   });
 }
 
-function originOf(req) {
-  return `${req.protocol}://${req.get('host')}`;
+function publicOrigin(req) {
+  const configured = String(process.env.PUBLIC_HOST || '').trim().replace(/\/+$/, '');
+  if (!configured) return `${req.protocol}://${req.get('host')}`;
+  if (/^https?:\/\//i.test(configured)) return configured;
+  return `https://${configured}`;
 }
 
 function sendHtml(res, status, html) {

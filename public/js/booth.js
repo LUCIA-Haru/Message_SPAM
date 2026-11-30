@@ -20,6 +20,7 @@ function boot() {
 
   const title = document.querySelector('#title');
   const slug = document.querySelector('#slug');
+  const hostLink = document.querySelector('#host-link');
   if (title && slug && slug.dataset.autofill === 'on') {
     let touched = slug.value.trim() !== '';
     slug.addEventListener('input', () => {
@@ -29,6 +30,16 @@ function boot() {
       if (!touched) slug.value = slugify(title.value);
     });
   }
+  function syncHost() {
+    if (!hostLink) return;
+    const origin = (hostLink.dataset.origin || location.origin).replace(/\/+$/, '');
+    const source = slug && slug.value.trim() ? slug.value : (title ? title.value : '');
+    const next = slugify(source);
+    hostLink.textContent = next ? `${origin}/c/${next}` : `${origin}/c/…`;
+  }
+  if (title) title.addEventListener('input', syncHost);
+  if (slug) slug.addEventListener('input', syncHost);
+  syncHost();
 
   const generator = document.querySelector('#gen-code');
   const bypass = document.querySelector('#bypass');
@@ -44,8 +55,8 @@ function boot() {
 
   document.querySelectorAll('[data-copy]').forEach((button) => {
     button.addEventListener('click', async () => {
-      const path = button.getAttribute('data-copy') || '/';
-      const url = new URL(path, location.origin).href;
+      const raw = button.getAttribute('data-copy') || '/';
+      const url = /^https?:\/\//i.test(raw) ? raw : new URL(raw, location.origin).href;
       const original = button.textContent;
       try {
         await Promise.race([

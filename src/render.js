@@ -184,7 +184,7 @@ function campaignCard(campaign, origin, csrf) {
       <p class="mission-pill">${esc(label)}</p>
     </div>
     <p class="linkline"><a href="${esc(href)}">${esc(absolute)}</a></p>
-    <p><button type="button" class="ghost" data-copy="${esc(href)}">Copy link</button></p>
+    <p><button type="button" class="ghost" data-copy="${esc(absolute)}">Copy link</button></p>
     <p class="bypass"><span>Bypass word</span> <code>${esc(campaign.bypass_code)}</code></p>
     <div class="row-actions">
       <a href="/admin/campaigns/${campaign.id}">Edit</a>
@@ -244,7 +244,34 @@ function fieldControl(field, value) {
   return `<label>${esc(field.label)} <input type="text" name="${esc(name)}" value="${esc(value)}" maxlength="${esc(field.maxLength || 160)}">${hint}</label>`;
 }
 
-export function campaignFormPage({ csrf, draft, errors = [], editing = false }) {
+export function linkPage({ csrf, campaign, origin }) {
+  const mission = missionById(campaign.mission_type);
+  const label = mission ? mission.label : campaign.mission_type;
+  const url = `${origin}/c/${campaign.slug}`;
+  return boothShell({
+    title: 'Public link · Message Spam',
+    current: '',
+    csrf,
+    body: `<header class="page-head">
+        <div>
+          <p class="eyebrow">Generated</p>
+          <h1>Public host link</h1>
+        </div>
+      </header>
+      <p>This is the link for <strong>${esc(campaign.title)}</strong>. Send it to the person who should open the message.</p>
+      <p class="host-link" id="public-host-link">${esc(url)}</p>
+      <p class="row-actions">
+        <button type="button" class="button" data-copy="${esc(url)}">Copy public link</button>
+        <a href="/c/${esc(campaign.slug)}">Open it</a>
+      </p>
+      <p class="mission-pill">${esc(label)}</p>
+      <p class="bypass"><span>Bypass word</span> <code>${esc(campaign.bypass_code)}</code></p>
+      <p class="side-note">The public page shows the message and this mission. It lets someone leave cleanly only after the mission, or after they offer the bypass word. The word is not printed on that page.</p>
+      <p><a href="/admin">Back to the board</a></p>`,
+  });
+}
+
+export function campaignFormPage({ csrf, draft, errors = [], editing = false, origin = '' }) {
   const missionType = missionById(draft.mission_type) ? draft.mission_type : MISSIONS[0].id;
   const mission = missionById(missionType);
   const config = { ...defaultConfig(mission), ...storedConfig(draft) };
@@ -269,8 +296,9 @@ export function campaignFormPage({ csrf, draft, errors = [], editing = false }) 
         <label>Title <input id="title" name="title" required maxlength="120" value="${esc(draft.title || '')}" placeholder="Left on the fridge"></label>
         <label>Message <textarea name="body" required maxlength="4000" placeholder="I ate the last slice. Dance it off.">${esc(draft.body || '')}</textarea></label>
         <label>Public link
-          <span class="slug-row"><span>/c/</span><input id="slug" name="slug" required maxlength="48" value="${esc(draft.slug || '')}" placeholder="leftover-cake" data-autofill="${editing ? 'off' : 'on'}"></span>
+          <span class="slug-row"><span>/c/</span><input id="slug" name="slug" maxlength="48" value="${esc(draft.slug || '')}" placeholder="leave blank to generate" data-autofill="${editing ? 'off' : 'on'}"></span>
         </label>
+        <p class="host-preview">Public host link <code id="host-link" data-origin="${esc(origin)}">${esc(origin)}/c/${esc(draft.slug || '…')}</code></p>
         <label>Mission
           <select name="mission_type" id="mission">${options}</select>
         </label>

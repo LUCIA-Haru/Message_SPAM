@@ -241,6 +241,23 @@ body.booth {
 }
 
 .linkline { margin: 0; }
+
+.host-link {
+  margin: 0.4rem 0 0.9rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: #fffaf3;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  word-break: break-all;
+}
+
+.host-preview { margin: 0; }
+.host-preview code {
+  font-family: var(--mono);
+  word-break: break-all;
+}
 .linkline a { color: var(--rust); word-break: break-all; }
 
 .bypass { margin: 0; }

@@ -77,11 +77,16 @@ test('booth routes', async () => {
       bypass_code: 'nightjar quartz',
     });
     assert.equal(made.status, 303);
-    const saved = await request(base, admin, '/admin?notice=saved');
-    const savedHtml = await saved.text();
-    assert.match(savedHtml, /Saved/);
-    assert.match(savedHtml, /nightjar quartz/);
-    assert.match(savedHtml, /\/c\/fridge-note/);
+    const linkPath = new URL(made.headers.get('location'), base).pathname;
+    assert.equal(linkPath, '/admin/campaigns/1/link');
+    const linkPage = await request(base, admin, linkPath);
+    const linkHtml = await linkPage.text();
+    assert.equal(linkPage.status, 200);
+    assert.match(linkHtml, /Public host link/);
+    assert.match(linkHtml, new RegExp(`${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/c/fridge-note`));
+    assert.match(linkHtml, /nightjar quartz/);
+    assert.match(linkHtml, /Fridge note/);
+    assert.equal(linkHtml.includes(DEFAULT_ADMIN_PASSWORD), false);
 
     const trapped = await request(base, new Map(), '/c/fridge-note');
     const trappedHtml = await trapped.text();

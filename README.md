@@ -30,19 +30,21 @@ Change it under **Password** after you sign in. To seed a different password on 
 
 1. Sign in and choose **New campaign**.
 2. Write a title and the message the public page shows.
-3. Set the public link (`/c/your-slug`). Leave it blank to build one from the title.
+3. Leave the public link blank to generate it from the title, or type your own slug. The form shows the full host link as you type.
 4. Pick a mission and its settings. The catalog on the board is the full menu:
    - **Dancing censor** — censor bars sit on the visitor's camera until they move enough.
    - **Funny pose** — they hold both hands up, or cover their face, and the page checks that locally.
    - **Type a phrase** — they type a line exactly. The server checks the text.
    - **Moving target** — they catch a moth a set number of times.
-5. Set a bypass word. Save, then copy the public link from the board.
+5. Set a bypass word and save. The next screen is the generated public host link, for example `http://localhost:3000/c/leftover-cake`. Copy that and send it. The same link stays on the board.
+
+If people will open the booth through a different host than the one in your browser, set `PUBLIC_HOST` (for example `https://booth.example.com`) before starting. Generated links use that host.
 
 To add another mission type, append it in `src/missions.js`. If it needs a new on-page interaction, handle its id in `public/js/stage.js`. Camera missions must decide in the browser and must not post frames.
 
 ## Public link and bypass word
 
-The public page is `/c/<slug>`. It shows the message and the mission you assigned. There is no close control. While the mission is unfinished, leaving the page raises the browser's own reload/close warning (`beforeunload`).
+The public page is the host link from the campaign, `/c/<slug>` on this server. It shows the message and the mission you assigned. There is no close control. While the mission is unfinished, leaving the page raises the browser's own reload/close warning (`beforeunload`).
 
 The visitor can leave cleanly in two ways:
 
