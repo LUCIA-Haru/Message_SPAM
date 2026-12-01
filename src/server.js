@@ -23,6 +23,9 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), adminPassword } =
   const attempts = new Map();
   const app = express();
   app.disable('x-powered-by');
+  // Free hosts put this app behind one proxy. Trust that hop so the
+  // generated link uses the public https domain, not the internal address.
+  app.set('trust proxy', 1);
   app.locals.repo = repo;
   app.locals.db = repo.db;
 
@@ -499,9 +502,33 @@ function setCookie(res, name, value, { path: cookiePath, maxAge }) {
 
 function publicOrigin(req) {
   const configured = String(process.env.PUBLIC_HOST || '').trim().replace(/\/+$/, '');
-  if (!configured) return `${req.protocol}://${req.get('host')}`;
-  if (/^https?:\/\//i.test(configured)) return configured;
-  return `https://${configured}`;
+  if (configured) {
+    if (/^https?:\/\//i.test(configured)) return configured;
+    return `https://${configured}`;
+  }
+  const trust = req.app?.get?.('trust proxy fn');
+  const remote = req.socket?.remoteAddress || req.connection?.remoteAddress;
+  const trusted = typeof trust === 'function' && trust(remote, 0);
+  const forwarded = trusted ? publicHost(req.get('x-forwarded-host')) : '';
+  const host = forwarded || publicHost(req.get('host'));
+  if (!host) return '';
+  const proto = req.protocol === 'https' ? 'https' : 'http';
+  return `${proto}://${stripDefaultPort(proto, host)}`;
+}
+
+function publicHost(value) {
+  const host = String(value || '').split(',')[0].trim();
+  if (!host || host.length > 253) return '';
+  if (/^[A-Za-z0-9.-]+(?::\d{1,5})?$/.test(host)) return host;
+  if (/^\[[0-9A-Fa-f:.]+\](?::\d{1,5})?$/.test(host)) return host;
+  return '';
+}
+
+function stripDefaultPort(proto, host) {
+  if (host.startsWith('[')) return host;
+  if (proto === 'https' && host.endsWith(':443')) return host.slice(0, -4);
+  if (proto === 'http' && host.endsWith(':80')) return host.slice(0, -3);
+  return host;
 }
 
 function sendHtml(res, status, html) {

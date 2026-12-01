@@ -36,15 +36,27 @@ Change it under **Password** after you sign in. To seed a different password on 
    - **Funny pose** — they hold both hands up, or cover their face, and the page checks that locally.
    - **Type a phrase** — they type a line exactly. The server checks the text.
    - **Moving target** — they catch a moth a set number of times.
-5. Set a bypass word and save. The next screen is the generated public host link, for example `http://localhost:3000/c/leftover-cake`. Copy that and send it. The same link stays on the board.
+5. Set a bypass word and save. The next screen is the generated public link, a page under the address you are hosting. On your machine that is `http://localhost:3000/c/leftover-cake`. On a free domain it is `https://your-name.example/c/leftover-cake`. Copy that and send it. The same link stays on the board.
 
-If people will open the booth through a different host than the one in your browser, set `PUBLIC_HOST` (for example `https://booth.example.com`) before starting. Generated links use that host.
+## Host it on a free domain
+
+Deploy this Node app to a host that gives you a public address, such as Render, Railway, Fly.io, or Koyeb. The address looks like `https://your-name.onrender.com`.
+
+Open `https://your-name.onrender.com/admin`, sign in, and create the message. The booth generates a sub-URL of that same domain:
+
+`https://your-name.onrender.com/c/leftover-cake`
+
+Anyone with that link can open it whenever the app is running. The page does not ask them to sign in, and the link does not expire. The booth reads `https` and the public domain from the host, so the copied link matches the domain people use.
+
+Set `PUBLIC_HOST` only when the copied link shows an internal address instead of your domain, for example `PUBLIC_HOST=https://your-name.onrender.com`.
+
+Free hosts often erase the disk when the app sleeps or restarts. Point `DATA_DIR` at a persistent disk so old `/c/...` links still open later.
 
 To add another mission type, append it in `src/missions.js`. If it needs a new on-page interaction, handle its id in `public/js/stage.js`. Camera missions must decide in the browser and must not post frames.
 
 ## Public link and bypass word
 
-The public page is the host link from the campaign, `/c/<slug>` on this server. It shows the message and the mission you assigned. There is no close control. While the mission is unfinished, leaving the page raises the browser's own reload/close warning (`beforeunload`).
+The public page is `/c/<slug>` on the domain where the booth is hosted. It shows the message and the mission you assigned. Anyone can open that URL; it does not expire and it does not require a sign-in. There is no close control. While the mission is unfinished, leaving the page raises the browser's own reload/close warning (`beforeunload`).
 
 The visitor can leave cleanly in two ways:
 

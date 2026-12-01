@@ -86,7 +86,29 @@ test('booth routes', async () => {
     assert.match(linkHtml, new RegExp(`${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/c/fridge-note`));
     assert.match(linkHtml, /nightjar quartz/);
     assert.match(linkHtml, /Fridge note/);
+    assert.match(linkHtml, /anyone can open it/i);
     assert.equal(linkHtml.includes(DEFAULT_ADMIN_PASSWORD), false);
+
+    const hosted = await request(base, admin, linkPath, {
+      headers: {
+        'X-Forwarded-Proto': 'https',
+        'X-Forwarded-Host': 'your-name.onrender.com',
+      },
+    });
+    const hostedHtml = await hosted.text();
+    assert.equal(hosted.status, 200);
+    assert.match(hostedHtml, /https:\/\/your-name\.onrender\.com\/c\/fridge-note/);
+    assert.equal(hostedHtml.includes(`${base}/c/fridge-note`), false);
+
+    const spoofed = await request(base, admin, linkPath, {
+      headers: {
+        'X-Forwarded-Proto': 'https',
+        'X-Forwarded-Host': 'evil.example/phish',
+      },
+    });
+    const spoofedHtml = await spoofed.text();
+    assert.equal(spoofedHtml.includes('evil.example'), false);
+    assert.match(spoofedHtml, new RegExp(`${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/c/fridge-note`.replace('http:', 'https:')));
 
     const trapped = await request(base, new Map(), '/c/fridge-note');
     const trappedHtml = await trapped.text();

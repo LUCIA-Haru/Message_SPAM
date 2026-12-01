@@ -258,7 +258,7 @@ export function linkPage({ csrf, campaign, origin }) {
           <h1>Public host link</h1>
         </div>
       </header>
-      <p>This is the link for <strong>${esc(campaign.title)}</strong>. Send it to the person who should open the message.</p>
+      <p>This is the link for <strong>${esc(campaign.title)}</strong>. It is a page under this booth’s address, so anyone can open it any time the booth is hosted. No sign-in.</p>
       <p class="host-link" id="public-host-link">${esc(url)}</p>
       <p class="row-actions">
         <button type="button" class="button" data-copy="${esc(url)}">Copy public link</button>
