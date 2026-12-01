@@ -36,21 +36,30 @@ Change it under **Password** after you sign in. To seed a different password on 
    - **Funny pose** — they hold both hands up, or cover their face, and the page checks that locally.
    - **Type a phrase** — they type a line exactly. The server checks the text.
    - **Moving target** — they catch a moth a set number of times.
-5. Set a bypass word and save. The next screen is the generated public link, a page under the address you are hosting. On your machine that is `http://localhost:3000/c/leftover-cake`. On a free domain it is `https://your-name.example/c/leftover-cake`. Copy that and send it. The same link stays on the board.
+5. Set a bypass word and save. The next screen is the generated public link, a page under the address you are hosting. On your machine that is `http://localhost:3000/c/leftover-cake`. On alwaysdata it is `https://your-name.alwaysdata.net/c/leftover-cake`. Copy that and send it. The same link stays on the board.
 
-## Host it on a free domain
+## Host it on alwaysdata
 
-Deploy this Node app to a host that gives you a public address, such as Render, Railway, Fly.io, or Koyeb. The address looks like `https://your-name.onrender.com`.
+Use a free [alwaysdata](https://www.alwaysdata.com/en/offers/) account. The site stays on, and the message is saved on their disk, so your friend can open the link the next day without you opening it.
 
-Open `https://your-name.onrender.com/admin`, sign in, and create the message. The booth generates a sub-URL of that same domain:
+1. Create the free account and pick a name. Your address becomes `https://your-name.alwaysdata.net`.
+2. Put this project in the account, for example at `/home/your-name/message-spam`, and run `npm install` there.
+3. Under Environment, set Node.js to version 22.
+4. Under Web > Sites, add a Node.js site on that address. The start command is:
 
-`https://your-name.onrender.com/c/leftover-cake`
+```bash
+node --disable-warning=ExperimentalWarning /home/your-name/message-spam/src/server.js
+```
 
-Anyone with that link can open it whenever the app is running. The page does not ask them to sign in, and the link does not expire. The booth reads `https` and the public domain from the host, so the copied link matches the domain people use.
+The app listens on the `IP` and `PORT` alwaysdata provides.
 
-Set `PUBLIC_HOST` only when the copied link shows an internal address instead of your domain, for example `PUBLIC_HOST=https://your-name.onrender.com`.
+5. Open `https://your-name.alwaysdata.net/admin`, sign in, and create the message. Copy the link it shows, such as `https://your-name.alwaysdata.net/c/leftover-cake`, and send that to your friend.
 
-Free hosts often erase the disk when the app sleeps or restarts. Point `DATA_DIR` at a persistent disk so old `/c/...` links still open later.
+You can close your laptop. The next day your friend opens that link. You do not have to open it first, and there is no wake-up wait. The message is still there.
+
+Log in to the alwaysdata admin panel about every four months in the first year. That is their account page, not the message link. A free account that nobody signs in to for a long time gets paused. Opening the message does not count as that sign-in.
+
+Set `PUBLIC_HOST` only when the copied link shows an internal address instead of `your-name.alwaysdata.net`.
 
 To add another mission type, append it in `src/missions.js`. If it needs a new on-page interaction, handle its id in `public/js/stage.js`. Camera missions must decide in the browser and must not post frames.
 
